@@ -15,7 +15,7 @@ values in immutable maps.
 - Nested path access
 - Structural sharing
 - Explicit error handling
-- Bounded path traversal
+- Iterative path traversal
 - No Unity Engine dependencies
 - No application-specific dependencies
 - XML API documentation
@@ -55,19 +55,22 @@ They are not bundled with Data Operations.
 
 ### Unity Package Manager
 
+The versioned URL below is available once the corresponding
+release tag has been published.
+
 1. Open the Unity Package Manager.
 2. Select the option to install a package from a Git URL.
 3. Enter the following URL:
 
 ```text
-https://github.com/woerkflow/dataoperations.git#v0.2.0
+https://github.com/woerkflow/dataoperations.git#v0.3.0
 ```
 
 Alternatively, add the following entry to the dependencies
 object in your project's `Packages/manifest.json`:
 
 ```json
-"com.woerkflow.dataoperations": "https://github.com/woerkflow/dataoperations.git#v0.2.0"
+"com.woerkflow.dataoperations": "https://github.com/woerkflow/dataoperations.git#v0.3.0"
 ```
 
 ### Assembly Reference
@@ -259,25 +262,19 @@ the original and resulting maps.
 An operation that does not change the data may return
 the original map instance.
 
-## Execution Limits
+## Resource Usage
 
 Path traversal and reconstruction are implemented iteratively
 rather than recursively.
 
-The library defines the following limits:
+The library does not enforce a fixed maximum path depth
+or number of fields per map creation. Nested updates and
+removals allocate a temporary array whose size is proportional
+to the path length.
 
-| Limit | Value |
-|---|---:|
-| MaxPathDepth | 32 |
-| MaxFieldsPerMapCreation | 256 |
-
-Operations exceeding these limits throw an
-`ArgumentOutOfRangeException`.
-
-These limits constrain individual operations only.
-They do not impose global memory or map-size limits.
-
-Dynamic memory allocation remains permitted.
+Resource usage depends on the supplied data and operation.
+Applications are responsible for enforcing any domain-specific
+limits, especially when processing untrusted input.
 
 ## Error Handling
 
@@ -290,7 +287,6 @@ Invalid operations are reported explicitly through exceptions.
 | `KeyNotFoundException` | A required key does not exist. |
 | `InvalidCastException` | A value is incompatible with the requested type. |
 | `InvalidOperationException` | An intermediate value is not an immutable map. |
-| `ArgumentOutOfRangeException` | An execution limit was exceeded. |
 
 Additional behavior:
 

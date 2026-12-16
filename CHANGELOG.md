@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Changed
+
+- Map creation and path operations no longer enforce fixed input-size limits.
+- Applications are responsible for domain-specific resource limits.
+- Added regression coverage for large maps and deep paths.
+
+### Removed
+
+- Public constants `MaxPathDepth` and `MaxFieldsPerMapCreation`.
+- `ArgumentOutOfRangeException` for exceeding the former limits.
+
 ## [0.2.0]
 
 Initial public release of Data Operations.
