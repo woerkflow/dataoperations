@@ -1,0 +1,9 @@
+{
+  "name": "com.woerkflow.dataoperations",
+  "version": "0.2.0",
+  "displayName": "Data Operations",
+  "description": "Pure operations on persistent data structures.",
+  "author": {
+    "name": "woerkflow"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Woerkflow.DataOperations",
+  "rootNamespace": "Woerkflow.Data",
+  "references": [],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}
