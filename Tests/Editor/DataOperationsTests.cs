@@ -47,12 +47,13 @@ namespace Woerkflow.Tests.Data.Tests.Editor
             );
         }
 
-        [Test]
-        public void Map_WithMaximumFieldCount_CreatesMap()
-        {
-            var fields = new (string Key, object Value)[
-                DataOperations.MaxFieldsPerMapCreation
-            ];
+        [TestCase(256)]
+        [TestCase(257)]
+        [TestCase(1024)]
+        public void Map_WithManyFields_CreatesMap(
+            int fieldCount
+        ) {
+            var fields = new (string Key, object Value)[fieldCount];
 
             for (var i = 0; i < fields.Length; i++)
             {
@@ -63,10 +64,16 @@ namespace Woerkflow.Tests.Data.Tests.Editor
 
             Assert.That(
                 actual: data.Count,
-                expression: Is.EqualTo(
-                    DataOperations.MaxFieldsPerMapCreation
-                )
+                expression: Is.EqualTo(fieldCount)
             );
+
+            for (var i = 0; i < fields.Length; i++)
+            {
+                Assert.That(
+                    actual: data[fields[i].Key],
+                    expression: Is.EqualTo(fields[i].Value)
+                );
+            }
         }
 
         [Test]
@@ -137,23 +144,6 @@ namespace Woerkflow.Tests.Data.Tests.Editor
                         Value: null
                     )
                 )
-            );
-        }
-
-        [Test]
-        public void Map_ExceedingMaximumFieldCount_Throws()
-        {
-            var fields = new (string Key, object Value)[
-                DataOperations.MaxFieldsPerMapCreation + 1
-            ];
-
-            for (var i = 0; i < fields.Length; i++)
-            {
-                fields[i] = ($"field-{i}", i);
-            }
-
-            Assert.Throws<ArgumentOutOfRangeException>(
-                () => DataOperations.Map(fields)
             );
         }
 
@@ -270,10 +260,13 @@ namespace Woerkflow.Tests.Data.Tests.Editor
             );
         }
 
-        [Test]
-        public void GetPath_WithMaximumPathDepth_ReturnsValue()
-        {
-            var initial = CreateMaximumDepthMap();
+        [TestCase(32)]
+        [TestCase(33)]
+        [TestCase(128)]
+        public void GetPath_WithDeepPath_ReturnsValue(
+            int depth
+        ) {
+            var initial = CreateDeepMap(depth);
 
             var value = DataOperations.Get<double>(
                 data: initial.Data,
@@ -716,10 +709,13 @@ namespace Woerkflow.Tests.Data.Tests.Editor
             );
         }
 
-        [Test]
-        public void SetPath_WithMaximumPathDepth_UpdatesValue()
-        {
-            var initial = CreateMaximumDepthMap();
+        [TestCase(32)]
+        [TestCase(33)]
+        [TestCase(128)]
+        public void SetPath_WithDeepPath_UpdatesValue(
+            int depth
+        ) {
+            var initial = CreateDeepMap(depth);
 
             var next = DataOperations.Set(
                 data: initial.Data,
@@ -1247,10 +1243,13 @@ namespace Woerkflow.Tests.Data.Tests.Editor
             );
         }
 
-        [Test]
-        public void RemovePath_WithMaximumPathDepth_RemovesValue()
-        {
-            var initial = CreateMaximumDepthMap();
+        [TestCase(32)]
+        [TestCase(33)]
+        [TestCase(128)]
+        public void RemovePath_WithDeepPath_RemovesValue(
+            int depth
+        ) {
+            var initial = CreateDeepMap(depth);
 
             var next = DataOperations.Remove(
                 data: initial.Data,
@@ -1581,24 +1580,24 @@ namespace Woerkflow.Tests.Data.Tests.Editor
         // ---------------------------
 
         [Test]
-        public void PathOperations_ExceedingMaximumPathDepth_Throw()
+        public void PathOperations_WithMissingKeyInDeepPath_Throw()
         {
             var data = ImmutableDictionary<string, object>.Empty;
-            var path = new string[DataOperations.MaxPathDepth + 1];
+            var path = new string[128];
 
             for (var i = 0; i < path.Length; i++)
             {
                 path[i] = $"level-{i}";
             }
 
-            Assert.Throws<ArgumentOutOfRangeException>(
+            Assert.Throws<KeyNotFoundException>(
                 () => DataOperations.Get<double>(
                     data: data,
                     path: path
                 )
             );
 
-            Assert.Throws<ArgumentOutOfRangeException>(
+            Assert.Throws<KeyNotFoundException>(
                 () => DataOperations.Set(
                     data: data,
                     value: 42d,
@@ -1606,7 +1605,7 @@ namespace Woerkflow.Tests.Data.Tests.Editor
                 )
             );
 
-            Assert.Throws<ArgumentOutOfRangeException>(
+            Assert.Throws<KeyNotFoundException>(
                 () => DataOperations.Remove(
                     data: data,
                     path: path
@@ -1621,9 +1620,10 @@ namespace Woerkflow.Tests.Data.Tests.Editor
         private static (
             ImmutableDictionary<string, object> Data,
             string[] Path
-        ) CreateMaximumDepthMap()
-        {
-            var path = new string[DataOperations.MaxPathDepth];
+        ) CreateDeepMap(
+            int depth
+        ) {
+            var path = new string[depth];
 
             for (var i = 0; i < path.Length; i++)
             {

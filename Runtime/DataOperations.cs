@@ -19,17 +19,6 @@ namespace  Woerkflow.Data
     public static class DataOperations
     {
         /// <summary>
-        /// Maximum number of keys accepted by a path operation.
-        /// </summary>
-        public const int MaxPathDepth = 32;
-
-        /// <summary>
-        /// Maximum number of field entries accepted by a single
-        /// map creation operation.
-        /// </summary>
-        public const int MaxFieldsPerMapCreation = 256;
-
-        /// <summary>
         /// Creates an immutable map from the specified key-value pairs.
         /// </summary>
         /// <param name="fields">
@@ -46,9 +35,6 @@ namespace  Woerkflow.Data
         /// <exception cref="ArgumentException">
         /// A field key is null, empty or whitespace.
         /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The number of fields exceeds MaxFieldsPerMapCreation.
-        /// </exception>
         [Pure]
         public static ImmutableDictionary<string, object> Map(
             params (string Key, object Value)[] fields
@@ -61,14 +47,6 @@ namespace  Woerkflow.Data
             if (fields.Length == 0)
             {
                 return ImmutableDictionary<string, object>.Empty;
-            }
-
-            if (fields.Length > MaxFieldsPerMapCreation)
-            {
-                throw new ArgumentOutOfRangeException(
-                    paramName: nameof(fields),
-                    message: $"Maximum field count of {MaxFieldsPerMapCreation} exceeded."
-                );
             }
 
             var builder = ImmutableDictionary.CreateBuilder<string, object>();
@@ -155,9 +133,6 @@ namespace  Woerkflow.Data
         /// </exception>
         /// <exception cref="InvalidCastException">
         /// The stored value is not compatible with the specified type.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The path length exceeds MaxPathDepth.
         /// </exception>
         [Pure]
         public static T Get<T>(
@@ -325,9 +300,6 @@ namespace  Woerkflow.Data
         /// <exception cref="InvalidOperationException">
         /// An intermediate value is not an immutable map.
         /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The path length exceeds MaxPathDepth.
-        /// </exception>
         [Pure]
         public static ImmutableDictionary<string, object> Set(
             ImmutableDictionary<string, object> data,
@@ -429,9 +401,6 @@ namespace  Woerkflow.Data
         /// </exception>
         /// <exception cref="InvalidOperationException">
         /// An intermediate value is not an immutable map.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The path length exceeds MaxPathDepth.
         /// </exception>
         [Pure]
         public static ImmutableDictionary<string, object> Remove(
@@ -587,14 +556,6 @@ namespace  Woerkflow.Data
                 throw new ArgumentException(
                     message: "Path must not be empty.",
                     paramName: nameof(path)
-                );
-            }
-
-            if (path.Length > MaxPathDepth)
-            {
-                throw new ArgumentOutOfRangeException(
-                    paramName: nameof(path),
-                    message: $"Maximum path depth of {MaxPathDepth} exceeded."
                 );
             }
 
