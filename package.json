@@ -2,8 +2,23 @@
   "name": "com.woerkflow.dataoperations",
   "version": "0.2.0",
   "displayName": "Data Operations",
-  "description": "Pure operations on persistent data structures.",
+  "description": "A lightweight C# library providing pure operations on persistent data structures following the principles of Data-Oriented Programming.",
+  "unity": "6000.7",
+  "license": "MIT",
   "author": {
-    "name": "woerkflow"
-  }
+    "name": "woerkflow",
+    "url": "https://github.com/woerkflow"
+  },
+  "documentationUrl": "https://github.com/woerkflow/dataoperations/blob/main/README.md",
+  "changelogUrl": "https://github.com/woerkflow/dataoperations/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/woerkflow/dataoperations/blob/main/LICENSE",
+  "keywords": [
+    "data-oriented-programming",
+    "immutable",
+    "persistent-data-structures",
+    "functional-programming",
+    "data-operations",
+    "csharp"
+  ],
+  "dependencies": {}
 }

@@ -1,47 +1,91 @@
 # Data Operations
 
-A lightweight C# library providing pure operations on persistent data structures, following the principles of Data-Oriented Programming (DOP).
+A lightweight C# library providing pure operations on persistent
+data structures, following the principles of Data-Oriented
+Programming (DOP).
 
-Data Operations separates data from behavior and provides a consistent API for creating, reading, updating and removing values in immutable maps.
+Data Operations separates data from behavior and provides
+a consistent API for creating, reading, updating and removing
+values in immutable maps.
 
 ## Features
 
-- Separation of data and behavior
-- Immutable map structures
+- Immutable data structures
 - Pure data operations
 - Nested path access
 - Structural sharing
 - Explicit error handling
-- No dependency on Unity Engine
-- Unit-tested public API
+- Bounded path traversal
+- No Unity Engine dependencies
+- No application-specific dependencies
+- XML API documentation
+- NUnit unit and architecture tests
 
 ## Installation
 
-The library is structured as a Unity package.
+Data Operations is distributed as a Unity package through GitHub.
 
-**Package name:** `com.woerkflow.dataoperations`
+### Requirements
 
-**Namespace:** `Woerkflow.Data`
+- Unity 6.7 development baseline
+- System.Collections.Immutable 8.0.0
+- Git
 
-**Assembly:** `Woerkflow.DataOperations`
-
-Add the package to your Unity project and reference the `Woerkflow.DataOperations` assembly in your assembly definition.
+The runtime library does not depend on Unity Engine.
+Support for earlier Unity versions has not been verified.
 
 ### Dependencies
 
-The library requires:
+The following NuGet packages must be available in the
+consuming Unity project:
 
-- `System.Collections.Immutable` (8.0.0)
+| Package | Version |
+|---|---|
+| System.Collections.Immutable | 8.0.0 |
+| System.Runtime.CompilerServices.Unsafe | 6.0.0 |
 
-The current Unity project manages this dependency and its required dependencies through NuGetForUnity.
+The recommended way to manage these dependencies is
+[NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity).
 
-## Quick Start
+Install System.Collections.Immutable through NuGetForUnity
+and allow it to resolve the required transitive dependencies.
+
+These dependencies must be provided by the consuming project.
+They are not bundled with Data Operations.
+
+### Unity Package Manager
+
+1. Open the Unity Package Manager.
+2. Select the option to install a package from a Git URL.
+3. Enter the following URL:
+
+```text
+https://github.com/woerkflow/dataoperations.git#v0.2.0
+```
+
+Alternatively, add the following entry to the dependencies
+object in your project's `Packages/manifest.json`:
+
+```json
+"com.woerkflow.dataoperations": "https://github.com/woerkflow/dataoperations.git#v0.2.0"
+```
+
+### Assembly Reference
+
+Reference the following assembly in your application's
+assembly definition:
+
+```text
+Woerkflow.DataOperations
+```
 
 Import the namespace:
 
 ```csharp
 using Woerkflow.Data;
 ```
+
+## Quick Start
 
 ### Creating Data
 
@@ -68,8 +112,8 @@ var name = DataOperations.Get<string>(
 
 ### Reading Optional Data
 
-Use `TryGet<T>` to retrieve an optional value without
-throwing an exception when the key is absent:
+Retrieve an optional value without throwing an exception
+when the key does not exist:
 
 ```csharp
 var found = DataOperations.TryGet<double>(
@@ -79,19 +123,10 @@ var found = DataOperations.TryGet<double>(
 );
 ```
 
-The operation returns `true` when the key exists and
-the stored value is compatible with the requested type.
-
-If the key does not exist, the operation returns `false`
-and assigns `default(T)` to the output value.
+`TryGet<T>` returns `false` if the key does not exist.
 
 An existing value with an incompatible type, including
 a null value, throws an `InvalidCastException`.
-
-Unlike combining `ContainsKey` and `Get<T>`, `TryGet<T>`
-requires only one dictionary lookup.
-
-`TryGet<T>` currently supports direct key access only.
 
 ### Updating Data
 
@@ -120,7 +155,8 @@ var next = DataOperations.Remove(
 
 ## Nested Data
 
-Maps can contain other immutable maps, allowing hierarchical data structures.
+Maps can contain other immutable maps, representing
+hierarchical data structures.
 
 ```csharp
 var data = DataOperations.Map(
@@ -163,22 +199,37 @@ var next = DataOperations.Remove(
 );
 ```
 
-Intermediate maps must already exist. Missing intermediate maps are not created automatically.
+Intermediate maps must already exist.
+Missing intermediate maps are not created automatically.
 
-## API Overview
+## API Reference
 
-| Operation                | Description                      |
+| Operation | Description |
 |---|---|
-| `Map(fields)`            | Creates an immutable map. |
-| `Get<T>(data, key)`      | Retrieves a value by key. |
-| `Get<T>(data, path)`     | Retrieves a nested value. |
-| `TryGet<T>(data, key, out value)` | Retrieves an optional value by key. |
-| `Set(data, value, key)`  | Adds or replaces a value. |
+| `Map(fields)` | Creates an immutable map. |
+| `Get<T>(data, key)` | Retrieves a value by key. |
+| `Get<T>(data, path)` | Retrieves a nested value. |
+| `TryGet<T>(data, key, out value)` | Retrieves an optional value. |
+| `Set(data, value, key)` | Adds or replaces a value. |
 | `Set(data, value, path)` | Adds or replaces a nested value. |
-| `Remove(data, key)`      | Removes an existing entry. |
-| `Remove(data, path)`     | Removes a nested entry. |
+| `Remove(data, key)` | Removes an existing entry. |
+| `Remove(data, path)` | Removes a nested entry. |
 
-Detailed API contracts are provided through XML documentation comments.
+Detailed API contracts are available through XML
+documentation comments in the source code.
+
+## Design Principles
+
+Data Operations follows the four principles of
+Data-Oriented Programming described by Yehonathan Sharvit:
+
+1. Separate code from data.
+2. Represent data with generic data structures.
+3. Treat data as immutable.
+4. Separate data schema from data representation.
+
+Domain-specific behavior, validation and schemas remain
+the responsibility of the consuming application.
 
 ## Immutability
 
@@ -188,28 +239,32 @@ All maps are represented as:
 ImmutableDictionary<string, object>
 ```
 
-Data operations do not mutate existing maps. Instead, update and removal operations return the resulting map.
+Operations do not mutate existing maps.
+Updates and removals return the resulting map.
 
-This allows multiple versions of the same data structure to coexist.
+Deep immutability is not enforced.
 
-However, immutability is not enforced for stored objects. Callers are responsible for ensuring that stored values are immutable.
+Callers are responsible for ensuring that stored objects
+are immutable.
 
 ## Structural Sharing
 
-Persistent data structures reuse unchanged parts of existing data structures.
+Persistent data structures reuse unchanged parts of
+existing data structures.
 
-When updating a nested value, only the affected path needs to be updated. Unchanged branches are shared between the original and resulting maps.
+When updating nested data, only the affected path needs
+to be reconstructed. Unchanged branches are shared between
+the original and resulting maps.
 
-This avoids the need to perform a complete deep copy for every update.
+An operation that does not change the data may return
+the original map instance.
 
-An operation that does not change the data may return the original map instance.
+## Execution Limits
 
-## Bounded Execution
+Path traversal and reconstruction are implemented iteratively
+rather than recursively.
 
-Data Operations uses iterative path traversal and
-reconstruction instead of recursive path operations.
-
-The library defines the following execution limits:
+The library defines the following limits:
 
 | Limit | Value |
 |---|---:|
@@ -219,58 +274,40 @@ The library defines the following execution limits:
 Operations exceeding these limits throw an
 `ArgumentOutOfRangeException`.
 
-Path updates use a bounded temporary array to retain
-references to the maps along the affected path.
-Original maps remain unchanged, and unaffected branches
-are structurally shared.
-
-These limits constrain individual library operations.
-They do not impose a global limit on map size,
-stored object size or total application memory usage.
+These limits constrain individual operations only.
+They do not impose global memory or map-size limits.
 
 Dynamic memory allocation remains permitted.
 
 ## Error Handling
 
-The library uses exceptions to report invalid operations explicitly.
+Invalid operations are reported explicitly through exceptions.
 
-| Exception                   | Cause                                                      |
+| Exception | Cause |
 |---|---|
-| `ArgumentNullException`     | A required map, value, fields array or path is null. |
-| `ArgumentException`         | A key or path is invalid. |
-| `KeyNotFoundException`      | A required key does not exist. |
-| `InvalidCastException`      | A retrieved value is incompatible with the requested type. |
+| `ArgumentNullException` | A required argument is null. |
+| `ArgumentException` | An invalid key or path was provided. |
+| `KeyNotFoundException` | A required key does not exist. |
+| `InvalidCastException` | A value is incompatible with the requested type. |
 | `InvalidOperationException` | An intermediate value is not an immutable map. |
-| `ArgumentOutOfRangeException` | An operation exceeds a defined execution limit. |
+| `ArgumentOutOfRangeException` | An execution limit was exceeded. |
 
 Additional behavior:
 
 - Duplicate keys in `Map` use the last specified value.
+- Null values are rejected during map creation and updates.
 - `Set` can add previously nonexistent keys.
 - `Remove` requires the target key to exist.
 - Empty intermediate maps are retained after removal.
-- `Get<T>` does not perform automatic type conversion.
-- `TryGet<T>` returns `false` only when the requested key does not exist.
-- `TryGet<T>` assigns `default(T)` to the output value when the key is missing.
-- Existing null values and incompatible value types are rejected.
-- Neither `Get<T>` nor `TryGet<T>` performs automatic type conversion.
-
-## Design Principles
-
-The library follows the four principles of Data-Oriented Programming described by Yehonathan Sharvit:
-
-1. Separate code from data.
-2. Represent data with generic data structures.
-3. Treat data as immutable.
-4. Separate data schema from data representation.
-
-Data Operations provides generic data manipulation primitives. Domain-specific behavior, validation and schemas remain the responsibility of the consuming application.
+- Automatic type conversion is not performed.
+- `TryGet<T>` returns false only when a key is missing.
+- `TryGet<T>` supports direct key access only.
 
 ## Scope and Limitations
 
-Data Operations deliberately focuses on a small set of generic map operations.
+Data Operations deliberately focuses on generic map operations.
 
-The library does not provide:
+It does not provide:
 
 - Deep immutability enforcement
 - Schema validation
@@ -279,27 +316,78 @@ The library does not provide:
 - Serialization
 - Domain-specific behavior
 
-It is not an Entity Component System (ECS) or a data-oriented performance framework.
+Data Operations is not an Entity Component System (ECS)
+or a data-oriented performance framework.
+
+## Package Structure
+
+```text
+Runtime/
+    DataOperations.cs
+    Woerkflow.DataOperations.asmdef
+
+Tests/
+    Editor/
+        ArchitectureTests.cs
+        DataOperationsTests.cs
+        Woerkflow.DataOperations.Tests.asmdef
+
+CHANGELOG.md
+LICENSE
+README.md
+package.json
+```
 
 ## Testing
 
-The package includes NUnit tests covering:
+The package includes NUnit tests covering the public API,
+input validation, exception behavior, structural sharing
+and assembly dependencies.
 
-- Map creation
-- Key-based operations
-- Path-based operations
-- Input validation
-- Exception behavior
-- Preservation of original data
-- Structural sharing
+To run the tests:
 
-Tests can be executed using the Unity Test Runner once the test assembly is configured.
+1. Ensure Unity Test Framework is installed.
+2. Add the package name to the `testables` array in
+   your project's `Packages/manifest.json`.
+
+```json
+"testables": [
+  "com.woerkflow.dataoperations"
+]
+```
+
+3. Open the Unity Test Runner.
+4. Select Edit Mode and run the tests.
+
+## Versioning
+
+This project follows [Semantic Versioning](https://semver.org/).
+
+Version 0.x releases are considered initial development.
+The public API may change before version 1.0.0.
+
+See the [Changelog](CHANGELOG.md) for version history.
+
+## Contributing
+
+Bug reports, feature requests and contributions are welcome.
+
+Please use the GitHub issue tracker to report problems
+or propose changes.
 
 ## References
 
-- Yehonathan Sharvit — *Data-Oriented Programming: Reduce Software Complexity*
-- Microsoft — `System.Collections.Immutable`
+- Yehonathan Sharvit —
+  Data-Oriented Programming: Reduce Software Complexity
+- [System.Collections.Immutable](https://www.nuget.org/packages/System.Collections.Immutable/8.0.0)
+- [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity)
+
+## License
+
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
 
 ## Author
 
-woerkflow - Florian Liebetrau
+Florian Liebetrau — woerkflow
