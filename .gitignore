@@ -1,0 +1,32 @@
+﻿# IDE and editor files
+.idea/
+.vscode/
+.vs/
+*.user
+*.suo
+*.sln.iml
+*.DotSettings.user
+
+# Unity generated directories
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Bb]uild/
+[Bb]uilds/
+[Uu]ser[Ss]ettings/
+
+# Build artifacts
+[Bb]in/
+TestResults/
+coverage/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
